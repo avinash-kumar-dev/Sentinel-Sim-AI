@@ -6,12 +6,60 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import chromadb
 import kuzu
-from sentence_transformers import SentenceTransformer
 
 from backend.config import settings
 from backend.utils.urdu_normalize import urdu_normalizer
 
 logger = logging.getLogger(__name__)
+
+# Try to import sentence-transformers, fallback to simple embeddings if not available
+try:
+    from sentence_transformers import SentenceTransformer
+    SENTENCE_TRANSFORMERS_AVAILABLE = True
+except ImportError:
+    SENTENCE_TRANSFORMERS_AVAILABLE = False
+    logger.warning("sentence-transformers not installed. Using fallback embeddings. "
+                   "Install with: pip install sentence-transformers torch")
+
+
+class SimpleEmbeddingModel:
+    """Fallback embedding using TF-IDF-like statistical features."""
+    
+    def __init__(self, dim: int = 384):
+        self.dim = dim
+        import random
+        random.seed(42)
+        # Pre-generate random projection matrix
+        self.projection = [[random.gauss(0, 0.1) for _ in range(dim)] for _ in range(256)]
+    
+    def encode(self, texts, normalize_embeddings: bool = True):
+        import math
+        import numpy as np
+        
+        embeddings = []
+        for text in texts:
+            # Simple character n-gram frequency features
+            features = [0.0] * 256
+            text_lower = text.lower()
+            for i in range(len(text_lower) - 2):
+                tri = text_lower[i:i+3]
+                idx = hash(tri) % 256
+                features[idx] += 1.0
+            
+            # Project to target dimension
+            vec = [0.0] * self.dim
+            for j in range(self.dim):
+                for i in range(256):
+                    vec[j] += features[i] * self.projection[i][j]
+            
+            # Normalize
+            if normalize_embeddings:
+                norm = math.sqrt(sum(v * v for v in vec)) + 1e-8
+                vec = [v / norm for v in vec]
+            
+            embeddings.append(vec)
+        
+        return np.array(embeddings)
 
 
 class KnowledgeStore:
@@ -31,7 +79,8 @@ class KnowledgeStore:
         self.chroma_collection = self.chroma_client.get_or_create_collection("documents")
         
         # Local embedding model (lazy loaded)
-        self._embedding_model: Optional[SentenceTransformer] = None
+        self._embedding_model = None
+        self._fallback_model = None
         
         # Initialize schema
         self._init_schema()
@@ -64,15 +113,23 @@ class KnowledgeStore:
             pass
     
     @property
-    def embedding_model(self) -> SentenceTransformer:
-        """Lazy-load the embedding model."""
-        if self._embedding_model is None:
-            logger.info("Loading BAAI/bge-m3 embedding model (first call may be slow)...")
-            self._embedding_model = SentenceTransformer("BAAI/bge-m3")
-        return self._embedding_model
+    def embedding_model(self):
+        """Lazy-load the embedding model (real or fallback)."""
+        if SENTENCE_TRANSFORMERS_AVAILABLE:
+            if self._embedding_model is None:
+                logger.info("Loading BAAI/bge-m3 embedding model (first call may be slow)...")
+                from sentence_transformers import SentenceTransformer
+                self._embedding_model = SentenceTransformer("BAAI/bge-m3")
+            return self._embedding_model
+        else:
+            if self._fallback_model is None:
+                logger.warning("Using fallback statistical embeddings. "
+                             "Install sentence-transformers for better quality.")
+                self._fallback_model = SimpleEmbeddingModel(dim=384)
+            return self._fallback_model
     
     def embed(self, texts: List[str]) -> List[List[float]]:
-        """Embed texts using local bge-m3 model."""
+        """Embed texts using local model (bge-m3 or fallback)."""
         if not texts:
             return []
         

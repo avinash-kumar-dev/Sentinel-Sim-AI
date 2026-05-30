@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     """Application settings loaded from environment variables."""
     
     # API Keys
-    gemini_api_key: str = Field(alias="GEMINI_API_KEY")
+    gemini_api_key: Optional[str] = Field(default="", alias="GEMINI_API_KEY")
     openrouter_api_key: Optional[str] = Field(default=None, alias="OPENROUTER_API_KEY")
     firecrawl_api_key: Optional[str] = Field(default=None, alias="FIRECRAWL_API_KEY")
     

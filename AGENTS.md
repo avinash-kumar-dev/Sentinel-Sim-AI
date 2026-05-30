@@ -1,4 +1,4 @@
-# MiroFish SA — South Asian Social Simulation Engine
+# SentinelSim — South Asian Social Simulation Engine
 
 > **Project Goal**: Build a fully running, locally-deployable multi-agent social simulation engine focused on Pakistan/South Asia, with a rigorous evaluation layer, deployable on minimal resources (DigitalOcean droplet, free-tier LLMs).
 > **Inspiration**: Forked/adapted from [MiroFish](https://github.com/...) architecture.
@@ -90,7 +90,7 @@ User Input
 ## Directory Structure (Target)
 
 ```
-MiroFish-SA/
+sentinelsim/
 ├── AGENTS.md                     ← You are here
 ├── docs/
 │   ├── TECH_SPECS.md
