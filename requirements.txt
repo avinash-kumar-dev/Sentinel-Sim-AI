@@ -1,0 +1,32 @@
+# Core dependencies
+fastapi>=0.110.0
+uvicorn[standard]>=0.29.0
+python-multipart>=0.0.9
+pydantic>=2.0.0
+pydantic-settings>=2.0.0
+python-dotenv>=1.0.0
+
+# LLM clients
+openai>=1.0.0
+httpx>=0.27.0
+
+# Knowledge layer
+kuzu>=0.5.0
+chromadb>=0.4.0
+sentence-transformers>=2.5.0
+
+# Data processing
+numpy>=1.24.0
+pandas>=2.0.0
+PyMuPDF>=1.23.0
+
+# Simulation
+camel-oasis>=0.2.5
+camel-ai>=0.2.78
+
+# Eval / metrics
+scipy>=1.11.0
+scikit-learn>=1.3.0
+
+# Utils
+tqdm>=4.66.0

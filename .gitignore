@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+build/
+dist/
+*.egg-info/
+
+# Data
+data/db/*
+data/uploads/*
+data/logs/*
+!data/db/.gitkeep
+!data/uploads/.gitkeep
+!data/logs/.gitkeep
+!data/ground_truth/.gitkeep
+!data/templates/.gitkeep
+
+# Environment
+.env
+
+# Node
+node_modules/
+frontend/dist/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
